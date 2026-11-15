@@ -92,6 +92,9 @@ body.cn #sc,body.sk #sc{opacity:0;visibility:hidden;pointer-events:none}
 @keyframes scp{50%{opacity:1;filter:brightness(1.12)}}
 .scb{display:flex;align-items:center;justify-content:center;gap:12px;padding:0 16px 14px;font-size:12px;color:#8a8a8e}
 #spin{width:110px;padding:9px;background:#262628;color:#ddd;border:1px solid #38383b;border-radius:4px;text-align:center;font:14px ui-monospace,Menlo,monospace}
+#shp{text-align:center;padding:0 16px 14px;font:11px Orbitron,system-ui,sans-serif;letter-spacing:.5px;color:#6f6f74}
+.scb{padding-bottom:6px}
+#stt{display:inline-block;margin-top:5px;color:#8a8a8e}
 #ssk{background:transparent;border:0;color:#8a8a8e;font:12px Orbitron,system-ui,sans-serif;text-decoration:underline;padding:8px}
 #srt{display:none;text-align:center;color:#ffc531;font-size:12px;padding:0 16px 6px}
 @media(orientation:portrait){#srt{display:block}}
@@ -363,7 +366,7 @@ canvas{image-rendering:auto}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 
 </style><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;600&display=swap" rel="stylesheet"></head><body>
-<div id="sc"><div class="sct"><div class="scl"><b id="snm"></b><span id="sst">Tidak ketemu</span></div><button id="sbt">Scan</button></div><div class="scm" id="slg"></div><div id="srt">Putar HP ke mode lanskap</div><div class="scb"><input id="spin" type="password" inputmode="numeric" maxlength="7" placeholder="PIN alat"><button id="ssk">Masuk tanpa alat</button></div></div><header><div class="top"><span id="lg"></span><div class="pn"><b id="nm"></b><i id="dot"></i></div><div id="hm"></div><div id="hb" style="display:flex;gap:6px"></div></div><nav id="nv"></nav></header>
+<div id="sc"><div class="sct"><div class="scl"><b id="snm"></b><span id="sst">Tidak ketemu</span></div><button id="sbt">Scan</button></div><div class="scm" id="slg"></div><div id="srt">Putar HP ke mode lanskap</div><div class="scb"><input id="spin" type="password" inputmode="numeric" maxlength="7" placeholder="PIN alat"><button id="ssk">Masuk tanpa alat</button></div><div id="shp">kalau ada kendala hubungi yang maha kuasa 🤲<br><span id="stt">TikTok: @g.sukakmu_</span></div></div><header><div class="top"><span id="lg"></span><div class="pn"><b id="nm"></b><i id="dot"></i></div><div id="hm"></div><div id="hb" style="display:flex;gap:6px"></div></div><nav id="nv"></nav></header>
 <main id="v"></main>
 <script src="ble-shim.js"></script>
 <script>
@@ -381,7 +384,7 @@ const TABS=[['home','Home'],['in','Input'],['out','Output'],['xo','Crossover'],[
 const HERO='<span class="lgw" style="--lg:url('+LOGO_SRC+')"><img src="'+LOGO_SRC+'" alt="'+BRAND+'"></span>';
 const LOGO=LOGO_SRC?`<img src="${LOGO_SRC}" alt="${BRAND}">`:`<svg viewBox="0 0 64 64"><rect x="2" y="2" width="60" height="60" rx="14" fill="#121418" stroke="#ff2a2a" stroke-width="3"/><text x="32" y="38" text-anchor="middle" font-family="system-ui" font-weight="800" font-style="italic" font-size="24" fill="#ff2a2a">FE</text><path d="M10 50h8l4-8 6 14 6-20 5 14h15" fill="none" stroke="#e6edf7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 let D=[],dev,rx,tx,P={},U=[],PF=[],MA=[],GR=[],tab='home',c=2,bd=0,M=[-90,-90,-90,-90,-90,-90],R=[],on=0,buf='',cmds=[],pend={},pumping=0,rw=null,ST={theme:-1,sb:30},xfer=0,DV={};
-var grQ=0;const K=n=>n<2?'i'+n+'.':'o'+(n-1)+'.',upd=()=>U.forEach(f=>f()),gr=()=>{if(grQ)return;const run=()=>{if(!grQ)return;grQ=0;GR.forEach(f=>{try{f()}catch(e){}})};grQ=requestAnimationFrame(run);setTimeout(run,120)};
+var grQ=0,RXP=0;const K=n=>n<2?'i'+n+'.':'o'+(n-1)+'.',upd=()=>U.forEach(f=>f()),gr=()=>{if(grQ)return;const run=()=>{if(!grQ)return;grQ=0;GR.forEach(f=>{try{f()}catch(e){}})};grQ=requestAnimationFrame(run);setTimeout(run,120)};
 const pfx=p=>+P[p+'fx']||FR[+P[p+'fi']];
 const fq=f=>f>=1000?(f/1000).toFixed(2)+' kHz':f.toFixed(f<100?1:0)+' Hz';
 const sl=ms=>new Promise(r=>setTimeout(r,ms));
@@ -408,7 +411,7 @@ function onN(e){const s=new TextDecoder().decode(e.target.value);
  if(s[0]=='M'&&s[1]==':'){const a=s.slice(2).split(',').map(Number);if(a.length<6||a.some(isNaN))return;lastM=Date.now();M=a;PF.forEach(f=>f());return}
  if(s[0]=='R'&&s[1]==':'){const a=s.slice(2).split(',').map(Number);if(!a.length||a.every(isNaN))return;RN=a.filter(v=>!isNaN(v)).length;lastR=Date.now();R=Array.from({length:16},(_,i)=>isNaN(a[i])?-90:a[i]);PF.forEach(f=>f());return}
  if(s=='END'){try{upd()}catch(e){}gr();return}
- if(s.includes('=')&&s.endsWith(';')){s.split(';').forEach(p=>{const i=p.indexOf('=');if(i>0){const k=p.slice(0,i);if(!(k in pend)||Date.now()-(pendT[k]||0)>1500)P[k]=+p.slice(i+1)}});try{upd()}catch(e){}gr();return}
+ if(s.includes('=')&&s.endsWith(';')){RXP++;s.split(';').forEach(p=>{const i=p.indexOf('=');if(i>0){const k=p.slice(0,i);if(!(k in pend)||Date.now()-(pendT[k]||0)>1500)P[k]=+p.slice(i+1)}});try{upd()}catch(e){}gr();return}
  if(rw){rw(s);rw=null}}
 const ask=(s,t)=>new Promise(r=>{rw=r;cmds.push(s);pump();setTimeout(()=>{if(rw==r){rw=null;r('TIMEOUT')}},t||3000)});
 let MSG='',MERR=0,step='',busyC=0;
@@ -556,7 +559,7 @@ function spDraw(sc,dt){dt=dt||33.3;if(!sc.clientWidth||!sc.clientHeight)return;c
  x.fillStyle='rgba(255,255,255,.7)';for(let i=0;i<16;i++)x.fillRect(xs[i]-6,B-pk[i]*(B-14)-1,12,2);
  const st=!on?'Belum terhubung':(!lastR||Date.now()-lastR>2500)?'RTA: menunggu data dari alat...':RN<16?'RTA terpotong ('+RN+'/16 pita) - MTU BLE kecil':'';if(st){x.font='bold 22px sans-serif';x.textAlign='left';x.fillStyle='rgba(255,196,40,.9)';x.fillText(st,12,30)}}
 function peq(m){chips(m,0);const k=K(c),d=card(m,'PEQ 9 BAND · '+CN[c]),cv=E('canvas');spec(d,cv);GR.push(()=>plot(cv,peqFn(k),-15,15,peqPts(k),TC));cv.style.touchAction='none';
- const mv=e=>{if(e.type=='pointermove'&&!e.buttons)return;const r=cv.getBoundingClientRect(),px=(e.clientX-r.left)/r.width,py=(e.clientY-r.top)/r.height,f=20*Math.pow(1000,Math.min(1,Math.max(0,px)));const kk=k+'p'+bd+'.';put(kk+'en',1);put(kk+'fx',f>=100?Math.round(f):Math.round(f*2)/2);put(kk+'g',Math.round(Math.min(15,Math.max(-15,15-py*30*.95))*2)/2);upd()};cv.onpointerdown=mv;cv.onpointermove=mv;d.append(E('div','st','Sentuh atau geser grafik untuk memindahkan band terpilih.'));
+ const mv=e=>{if(e.type=='pointermove'&&!e.buttons)return;const r=cv.getBoundingClientRect(),px=(e.clientX-r.left)/r.width,py=(e.clientY-r.top)/r.height,f=20*Math.pow(1000,Math.min(1,Math.max(0,px)));const kk=k+'p'+bd+'.';put(kk+'en',1);put(kk+'fx',f>=100?Math.round(f):Math.round(f*2)/2);put(kk+'g',Math.round(Math.min(15,Math.max(-15,15-py*30*.95))*2)/2);upd()};cv.onpointerdown=mv;cv.onpointermove=mv;d.append(E('div','st','Sentuh atau geser grafik untuk memindahkan band terpilih.'));{const rx=E('div','st');d.append(rx);const f=()=>rx.textContent='Paket data dari alat: '+RXP;f();U.push(f)}
  let s=E('div','sg eq');for(let i=0;i<9;i++){const b=E('button','btn'+(i==bd?' on':''),i+1);b.style.borderColor=BC[i];b.onclick=()=>{bd=i;go()};s.append(b)}d.append(s);
  const kb=k+'p'+bd+'.';s=E('div','sg');tog(s,'AKTIF',kb+'en');d.append(s);
  lsl(d,'FREQ',kb+'fx',16,1);sld(d,'GAIN',kb+'g',-15,15,.5,v=>v.toFixed(1)+' dB');sld(d,'Q',kb+'q',.4,12,.1,v=>v.toFixed(1))}
@@ -903,6 +906,21 @@ header{padding-right:max(6px,env(safe-area-inset-right))}
 header .wa{margin-right:auto}
 header .ib{margin-left:0}
 }
+
+/* ===== poles halus: sentuhan, transisi, fokus (tidak mengubah tata letak) ===== */
+html{-webkit-text-size-adjust:100%}
+body{overscroll-behavior-y:none;-webkit-font-smoothing:antialiased}
+button{touch-action:manipulation;font-family:inherit}
+.btn,.hbt,nav button,footer#bn button,.ar,.blk,.ib{transition:background .18s,color .18s,border-color .18s,box-shadow .22s,transform .12s cubic-bezier(.22,1,.36,1),filter .18s;-webkit-user-select:none;user-select:none}
+.btn:active,.hbt:active,.ar:active,.blk:active,.ib:active{filter:brightness(.92)}
+:focus-visible{outline:2px solid #ffffff99;outline-offset:2px;border-radius:3px}
+input[type=range]{touch-action:pan-y}
+input[type=range]::-webkit-slider-thumb{transition:transform .12s,box-shadow .18s}
+input[type=range]:active::-webkit-slider-thumb{box-shadow:0 2px 8px #000c,0 0 0 7px #ffffff14}
+nav{scroll-behavior:smooth;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+.c{transition:border-color .25s,box-shadow .25s}
+output,.sv,.sn,.xb{font-variant-numeric:tabular-nums}
+@media(prefers-reduced-motion:reduce){#v>*{animation:none!important}.btn,.hbt,nav button,.blk{transition-duration:.01ms!important}}
 `,THM=[['SS-24',38,1],['Biru',212,1],['Teal',172,1],['Hijau',108,.75],['Ungu',268,.9],['Oranye',20,1],['Merah',350,.9],['Perak',0,0]];
 let thI=Math.min(THM.length-1,+localStorage.gpTh||0);const thS=document.createElement('style');document.head.append(thS);
 function shc(m,sm,dh){let r=parseInt(m.substr(1,2),16)/255,g=parseInt(m.substr(3,2),16)/255,b=parseInt(m.substr(5,2),16)/255;const al=m.length>7?m.substr(7):'',mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2,d=mx-mn;if(d<.02)return m;
