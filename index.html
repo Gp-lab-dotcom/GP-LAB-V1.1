@@ -387,6 +387,7 @@ async function link(){let srv,sv;
  cmds=[];pend={};rw=null;wf=0;on=1;   // buang antrean lama (jangan kirim ulang perintah usang)
  step='login PIN';say('Login PIN…');const pin=pinVal();let r=await ask('AUTH '+pin);if(r=='TIMEOUT')r=await ask('AUTH '+pin,4000);
  if(r=='TIMEOUT')throw new Error('alat tidak membalas AUTH (notifikasi tidak sampai)');
+ if(r.startsWith('LIC ')){await licFlow(r);return false}
  if(r!='OK'){on=0;dis();say('PIN salah ('+r+'). Isi PIN yang benar lalu tekan Hubungkan lagi.',1);return false}
  localStorage.gpPin=pin;$('#dot').classList.add('on');send('DUMP');send('INFO');send('PRESET NAMES');send('METER 1');if(tab=='lim'||tab=='gate')send('DYN 1');say('');return true}
 async function conn(){if(busyC)return;busyC=1;userDis=0;MSG='';
@@ -534,6 +535,25 @@ function dyn(m,Q){chips(m,0);const k=K(c),o=c<2?4+c:c-2;[Q].forEach(([n,q])=>{co
 const lim=m=>dyn(m,['LIMITER','lim.']),gt=m=>dyn(m,['NOISE GATE','gate.']);
 function dly(m){chips(m,2);const k=K(c),d=card(m,'DELAY · '+CN[c]);sld(d,'DELAY',k+'dly',0,300,.1,v=>v.toFixed(1)+' ms');const w=E('div','w');d.append(w);U.push(()=>w.textContent='Jarak setara '+((P[k+'dly']||0)*34.3).toFixed(1)+' cm')}
 function gen(m){const d=card(m,'NOISE / GENERATOR');d.append(E('div','w','Kecilkan volume amplifier dulu! Otomatis mati setelah 30 detik.'));const s=E('div','sg');seg(s,'gen',['OFF','WHITE','PINK']);d.append(s);sld(d,'LEVEL','genl',-60,0,1,v=>v+' dB')}
+// ---- aktivasi lisensi (alat baru / ESP baru): alat membalas "LIC id=XXXX-XXXX-XXXX|ok=0" ----
+function licAsk(id){return new Promise(res=>{const o=E('div'),b=E('div'),h=E('div'),q=E('div'),i=E('input'),s=E('div','sg'),ok=E('button','btn on','Aktifkan'),cp=E('button','btn','Salin ID'),no=E('button','btn','Batal');
+ o.style.cssText='position:fixed;inset:0;background:#000c;z-index:99;display:flex;align-items:center;justify-content:center;padding:20px';
+ b.style.cssText='width:100%;max-width:360px;background:#17191e;border:1px solid #2c3038;border-radius:8px;padding:14px';
+ h.style.cssText='color:#8a94a6;font:700 11px sans-serif;letter-spacing:.8px';h.textContent='ALAT BELUM DIAKTIFKAN';
+ q.style.cssText='margin-top:10px;color:#cfd3d8;font:13px sans-serif;line-height:1.5';q.innerHTML='ID chip: <b style="font:700 16px ui-monospace,Menlo,monospace;color:#ffd54f">'+id+'</b><br>Kirim ID ini ke penjual untuk mendapatkan kode aktivasi 8 angka.';
+ i.maxLength=8;i.inputMode='numeric';i.placeholder='kode 8 angka';i.style.cssText='width:100%;margin:12px 0;padding:10px;font:600 20px ui-monospace,Menlo,monospace;letter-spacing:.15em;background:#000;color:#fff;border:1px solid var(--a);border-radius:4px;box-sizing:border-box';
+ i.oninput=()=>{i.value=i.value.replace(/\D/g,'')};
+ const x=r=>{o.remove();res(r)};ok.onclick=()=>{if(i.value.length!=8){i.focus();return}x(i.value)};no.onclick=()=>x(null);
+ cp.onclick=()=>{try{navigator.clipboard.writeText(id);cp.textContent='Tersalin'}catch(e){}};
+ i.onkeydown=e=>{if(e.key=='Enter')ok.onclick();else if(e.key=='Escape')x(null)};
+ s.append(ok,cp,no);b.append(h,q,i,s);o.append(b);document.body.append(o);i.focus()})}
+async function licFlow(r){const id=(r.match(/id=([0-9A-Fa-f-]+)/)||[])[1]||'?';
+ for(;;){say('Alat belum diaktifkan. ID chip: '+id,1);const c=await licAsk(id);
+  if(c==null){say('Alat belum diaktifkan. ID chip: '+id+' - minta kode aktivasi ke penjual.',1);return}
+  const a=await ask('ACT '+c,5000);
+  if(a=='LIC OK'){on=0;say('Aktivasi berhasil. Alat memulai ulang, tekan Hubungkan lagi.');try{dev.gatt.disconnect()}catch(e){}return}
+  if(a.startsWith('LIC WAIT')){alert('Terlalu banyak kode salah. Tunggu '+a.slice(9)+' detik lalu coba lagi.');continue}
+  alert(a=='TIMEOUT'?'Alat tidak membalas':'Kode aktivasi salah')}}
 function askName(t,v){return new Promise(res=>{const o=E('div'),b=E('div'),h=E('div'),i=E('input'),s=E('div','sg'),ok=E('button','btn on','Simpan'),no=E('button','btn','Batal');
  o.style.cssText='position:fixed;inset:0;background:#000c;z-index:99;display:flex;align-items:center;justify-content:center;padding:20px';
  b.style.cssText='width:100%;max-width:340px;background:#17191e;border:1px solid #2c3038;border-radius:8px;padding:14px';
